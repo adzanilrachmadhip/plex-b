@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block title %}PLEx-B - Hasil Analisis{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+
+    {% if results %}
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-success mb-0">
+            <i class="fas fa-chart-bar me-2"></i>Hasil Analisis PLEx-B
+        </h3>
+        <div class="d-flex gap-2">
+            <a href="/" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-redo me-1"></i>Analisis Baru
+            </a>
+            <a href="/download-results" class="btn btn-outline-success btn-sm">
+                <i class="fas fa-download me-1"></i>Download JSON
+            </a>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs mb-4" id="resultsTabs" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#quality" type="button">
+                <i class="fas fa-check-circle me-1"></i>Kualitas Data
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#pca" type="button">
+                <i class="fas fa-project-diagram me-1"></i>Hasil PCA
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#clustering" type="button">
+                <i class="fas fa-object-group me-1"></i>Clustering
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#profiles" type="button">
+                <i class="fas fa-users me-1"></i>Profil Cluster
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+
+        <!-- Tab: Kualitas Data -->
+        <div class="tab-pane fade show active" id="quality">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Metrik Kualitas Data</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <div class="card text-white bg-primary text-center h-100">
+                                <div class="card-body">
+                                    <h2 class="fw-bold">{{ results.data_quality.total_rows }}</h2>
+                                    <p class="mb-0"><i class="fas fa-users me-1"></i>Total Responden</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card text-white bg-info text-center h-100">
+                                <div class="card-body">
+                                    <h2 class="fw-bold">{{ results.data_quality.total_columns }}</h2>
+                                    <p class="mb-0"><i class="fas fa-columns me-1"></i>Total Kolom</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card text-white bg-warning text-center h-100">
+                                <div class="card-body">
+                                    <h2 class="fw-bold">{{ results.data_quality.missing_values }}</h2>
+                                    <p class="mb-0"><i class="fas fa-exclamation-triangle me-1"></i>Missing Values</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card text-white bg-danger text-center h-100">
+                                <div class="card-body">
+                                    <h2 class="fw-bold">{{ results.outliers.count }}</h2>
+                                    <p class="mb-0"><i class="fas fa-exclamation-circle me-1"></i>Outlier Terdeteksi</p>
+                                    <small>({{ "%.1f"|format(results.outliers.percentage) }}%)</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">Informasi Dataset</h6>
+                                    <table class="table table-sm mb-0">
+                                        <tr>
+                                            <td>Missing Values (%)</td>
+                                            <td><strong>{{ "%.2f"|format(results.data_quality.missing_percentage) }}%</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Duplikat</td>
+                                            <td><strong>{{ results.data_quality.duplicates }}</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Outlier (%)</td>
+                                            <td><strong>{{ "%.1f"|format(results.outliers.percentage) }}%</strong></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: PCA -->
+        <div class="tab-pane fade" id="pca">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Hasil Analisis PCA</h5>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-1"></i>
+                        <strong>{{ results.pca.n_components }}</strong> komponen utama dipilih &mdash;
+                        menjelaskan <strong>{{ "%.2f"|format(results.pca.variance_explained.total_variance_explained) }}%</strong> dari total variance.
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-center">Scree Plot</h6>
+                            <img src="data:image/png;base64,{{ results.pca.scree_plot }}"
+                                 class="img-fluid rounded border" alt="Scree Plot">
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-center">Variance Kumulatif</h6>
+                            <img src="data:image/png;base64,{{ results.pca.cumvar_plot }}"
+                                 class="img-fluid rounded border" alt="Variance Kumulatif">
+                        </div>
+                    </div>
+
+                    <h6>Variance per Komponen</h6>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered table-sm">
+                            <thead class="table-primary">
+                                <tr>
+                                    <th>Komponen</th>
+                                    <th>Variance</th>
+                                    <th>Rasio</th>
+                                    <th>Persentase</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for comp in results.pca.variance_explained.components %}
+                                <tr>
+                                    <td><strong>{{ comp.component }}</strong></td>
+                                    <td>{{ "%.4f"|format(comp.variance) }}</td>
+                                    <td>{{ "%.4f"|format(comp.variance_ratio) }}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="progress flex-grow-1" style="height:14px;">
+                                                <div class="progress-bar bg-primary"
+                                                     style="width:{{ comp.variance_percentage }}%"></div>
+                                            </div>
+                                            {{ "%.2f"|format(comp.variance_percentage) }}%
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Clustering -->
+        <div class="tab-pane fade" id="clustering">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Hasil K-Means Clustering</h5>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <div class="card bg-success text-white text-center">
+                                <div class="card-body py-3">
+                                    <h3 class="fw-bold">{{ results.clustering.k }}</h3>
+                                    <small>Jumlah Cluster (k)</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-info text-white text-center">
+                                <div class="card-body py-3">
+                                    <h3 class="fw-bold">{{ "%.4f"|format(results.clustering.silhouette_score) }}</h3>
+                                    <small>Silhouette Score
+                                        {% if results.clustering.silhouette_score > 0.5 %}
+                                            <span class="badge bg-light text-success">Bagus</span>
+                                        {% elif results.clustering.silhouette_score > 0.3 %}
+                                            <span class="badge bg-light text-warning">Cukup</span>
+                                        {% else %}
+                                            <span class="badge bg-light text-danger">Lemah</span>
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-secondary text-white text-center">
+                                <div class="card-body py-3">
+                                    <h3 class="fw-bold">{{ results.clustering.optimal_k }}</h3>
+                                    <small>k Optimal (Silhouette)</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-center">Analisis Elbow & Silhouette</h6>
+                            <img src="data:image/png;base64,{{ results.clustering.elbow_plot }}"
+                                 class="img-fluid rounded border" alt="Elbow Plot">
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-center">Visualisasi Cluster (PCA 2D)</h6>
+                            <img src="data:image/png;base64,{{ results.clustering.cluster_scatter }}"
+                                 class="img-fluid rounded border" alt="Cluster Scatter">
+                        </div>
+                    </div>
+
+                    <h6>Distribusi Ukuran Cluster</h6>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm">
+                            <thead class="table-success">
+                                <tr>
+                                    <th>Cluster</th>
+                                    <th>Jumlah Responden</th>
+                                    <th>Persentase</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for cluster_id, size in results.clustering.cluster_sizes.items() %}
+                                <tr>
+                                    <td><span class="badge bg-primary">Cluster {{ cluster_id }}</span></td>
+                                    <td>{{ size }}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="progress flex-grow-1" style="height:14px;">
+                                                <div class="progress-bar bg-success"
+                                                     style="width:{{ (size / results.data_quality.total_rows * 100)|round(1) }}%"></div>
+                                            </div>
+                                            {{ "%.1f"|format(size / results.data_quality.total_rows * 100) }}%
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Profil Cluster -->
+        <div class="tab-pane fade" id="profiles">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Profil Cluster</h5>
+
+                    {% set colors = ['primary', 'success', 'warning', 'danger', 'info', 'secondary'] %}
+                    {% for profile in results.profiles %}
+                    <div class="card mb-4 border-{{ colors[loop.index0 % colors|length] }}">
+                        <div class="card-header bg-{{ colors[loop.index0 % colors|length] }} text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-users me-2"></i>
+                                    Cluster {{ profile.cluster_id }}
+                                </h6>
+                                <span>
+                                    <strong>{{ profile.size }}</strong> responden
+                                    ({{ "%.1f"|format(profile.percentage) }}%)
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <h6 class="text-muted mb-3">Nilai Rata-rata per Indikator:</h6>
+                            <div class="row g-2">
+                                {% for indicator, value in profile.mean_values.items() %}
+                                <div class="col-6 col-md-3 col-lg-2">
+                                    <div class="d-flex justify-content-between border rounded px-2 py-1 bg-light">
+                                        <small class="text-muted">{{ indicator }}</small>
+                                        <small class="fw-bold">{{ "%.2f"|format(value) }}</small>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    {% else %}
+    <div class="alert alert-warning mt-4">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        Belum ada hasil analisis.
+        <a href="/" class="alert-link">Upload data dan jalankan analisis terlebih dahulu.</a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
