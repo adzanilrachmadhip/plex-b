@@ -7,6 +7,7 @@ from werkzeug.utils import secure_filename
 from ml.data_prep import DataPreparation
 from ml.pca_analysis import PCAAnalysis
 from ml.clustering import ClusteringAnalysis
+from ml.narrative import NarrativeGenerator
 
 app = Flask(__name__)
 app.secret_key = 'plexb-secret-key-2024'
@@ -111,11 +112,31 @@ def analyze():
             feature_cols
         )
 
+        outlier_percentage = float(prep_results['outlier_count'] / prep_results['total_rows'] * 100)
+        overall_mean = prep_results['original_data'][feature_cols].mean()
+
+        narrative_gen = NarrativeGenerator()
+        narrative = narrative_gen.generate_all(
+            quality_metrics=prep_results['quality_metrics'],
+            outlier_percentage=outlier_percentage,
+            n_components=pca_results['n_components'],
+            variance_explained=variance_info,
+            n_original_features=len(feature_cols),
+            silhouette_score=cluster_results['silhouette_score'],
+            k=k_clusters,
+            optimal_k=optimal_k_data['optimal_k'],
+            cluster_sizes=cluster_results['cluster_sizes'],
+            total_rows=prep_results['total_rows'],
+            profiles=profiles,
+            overall_mean=overall_mean,
+            feature_cols=feature_cols
+        )
+
         analysis_results = {
             'data_quality': prep_results['quality_metrics'],
             'outliers': {
                 'count': prep_results['outlier_count'],
-                'percentage': float(prep_results['outlier_count'] / prep_results['total_rows'] * 100)
+                'percentage': outlier_percentage
             },
             'pca': {
                 'n_components': pca_results['n_components'],
@@ -131,7 +152,8 @@ def analyze():
                 'elbow_plot': elbow_plot,
                 'cluster_scatter': cluster_scatter
             },
-            'profiles': profiles
+            'profiles': profiles,
+            'narrative': narrative
         }
 
         return jsonify({'success': True})

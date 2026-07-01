@@ -53,6 +53,14 @@
             <div class="card shadow-sm">
                 <div class="card-body">
                     <h5 class="card-title mb-4">Metrik Kualitas Data</h5>
+
+                    {% if results.narrative %}
+                    <div class="alert alert-secondary mb-4">
+                        <i class="fas fa-comment-alt me-1"></i>
+                        {{ results.narrative.quality }}
+                    </div>
+                    {% endif %}
+
                     <div class="row g-3 mb-4">
                         <div class="col-md-3">
                             <div class="card text-white bg-primary text-center h-100">
@@ -127,6 +135,13 @@
                         <strong>{{ results.pca.n_components }}</strong> komponen utama dipilih &mdash;
                         menjelaskan <strong>{{ "%.2f"|format(results.pca.variance_explained.total_variance_explained) }}%</strong> dari total variance.
                     </div>
+
+                    {% if results.narrative %}
+                    <div class="alert alert-secondary mb-4">
+                        <i class="fas fa-comment-alt me-1"></i>
+                        {{ results.narrative.pca }}
+                    </div>
+                    {% endif %}
 
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
@@ -217,6 +232,13 @@
                         </div>
                     </div>
 
+                    {% if results.narrative %}
+                    <div class="alert alert-secondary mb-4">
+                        <i class="fas fa-comment-alt me-1"></i>
+                        {{ results.narrative.clustering }}
+                    </div>
+                    {% endif %}
+
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
                             <h6 class="text-center">Analisis Elbow & Silhouette</h6>
@@ -285,6 +307,13 @@
                             </div>
                         </div>
                         <div class="card-body">
+                            {% if results.narrative %}
+                            <p class="mb-3">
+                                <i class="fas fa-comment-alt me-1 text-muted"></i>
+                                {{ results.narrative.profiles[loop.index0] }}
+                            </p>
+                            {% endif %}
+
                             <h6 class="text-muted mb-3">Nilai Rata-rata per Indikator:</h6>
                             <div class="row g-2">
                                 {% for indicator, value in profile.mean_values.items() %}
